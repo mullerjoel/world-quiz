@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: main
+  mongodb:
+    uri: ${MONGO_URI}
+
+place:
+  csv:
+    base-dir: data
+    first-id: 10000
+
+jwt:
+  secret: ${JWT_SECRET}
+
+mailgun:
+  key: ${MAILGUN_API_KEY}
+  url: ${MAILGUN_URL}
+  sender: ${MAILGUN_SENDER_EMAIL}
+  threshold:
+    max: ${MAILGUN_LIMIT_PER_DAY}
+    user: ${MAILGUN_LIMIT_PER_DAY_PER_USER}

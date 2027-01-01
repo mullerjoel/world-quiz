@@ -1,0 +1,9 @@
+format:
+  mvn spotless:apply
+  mvn spotless:check
+
+build:
+  mvn clean install
+
+test:
+  mvn test
