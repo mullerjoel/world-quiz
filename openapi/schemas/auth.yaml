@@ -1,0 +1,47 @@
+RegisterRequest:
+  type: object
+  required:
+    - username
+    - email
+    - password
+  properties:
+    username:
+      type: string
+      minLength: 3
+      maxLength: 30
+      pattern: '^[a-zA-Z0-9]+$'
+    email:
+      type: string
+      format: email
+    password:
+      type: string
+
+LoginRequest:
+  type: object
+  required:
+    - usernameOrEmail
+    - password
+  properties:
+    usernameOrEmail:
+      type: string
+    password:
+      type: string
+
+RefreshTokenRequest:
+  type: object
+  required:
+    - refreshToken
+  properties:
+    refreshToken:
+      type: string
+
+TokenResponse:
+  type: object
+  required:
+    - accessToken
+    - refreshToken
+  properties:
+    accessToken:
+      type: string
+    refreshToken:
+      type: string

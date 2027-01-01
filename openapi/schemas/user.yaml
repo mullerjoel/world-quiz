@@ -1,0 +1,14 @@
+UserResponse:
+  type: object
+  required:
+    - username
+    - email
+    - emailConfirmed
+  properties:
+    username:
+      type: string
+    email:
+      type: string
+      format: email
+    emailConfirmed:
+      type: boolean

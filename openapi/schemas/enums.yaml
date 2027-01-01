@@ -1,0 +1,26 @@
+Category:
+  type: string
+  enum:
+    - MAP_NAME
+    - FLAG_NAME
+    - NAME_CAPITAL
+    - CAPITAL_NAME
+
+Tag:
+  type: string
+  enum:
+    - EUROPE
+    - ASIA
+    - OCEANIA
+    - NORTH_AMERICA
+    - SOUTH_AMERICA
+    - AFRICA
+    - OCEANS_AND_SEAS
+    - CONTINENTS
+    - SOVEREIGN_STATE
+    - MEDITERRANEAN
+    - EUROPEAN_UNION
+    - MIDDLE_EAST
+    - EAST_AFRICA
+    - SOUTHEAST_ASIA
+    - CARIBBEAN

@@ -1,0 +1,41 @@
+verify:
+  post:
+    tags:
+      - email-verification
+    operationId: verifyEmail
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/email-verification.yaml#/VerifyEmailRequest'
+    responses:
+      '200':
+        description: OK
+      default:
+        description: Error
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/error.yaml#/ErrorResponse'
+
+resend:
+  post:
+    tags:
+      - email-verification
+    operationId: resendVerification
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/email-verification.yaml#/ResendVerificationRequest'
+    responses:
+      '200':
+        description: OK
+      default:
+        description: Error
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/error.yaml#/ErrorResponse'

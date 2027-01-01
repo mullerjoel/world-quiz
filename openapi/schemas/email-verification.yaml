@@ -1,0 +1,16 @@
+VerifyEmailRequest:
+  type: object
+  required:
+    - token
+  properties:
+    token:
+      type: string
+
+ResendVerificationRequest:
+  type: object
+  required:
+    - email
+  properties:
+    email:
+      type: string
+      format: email

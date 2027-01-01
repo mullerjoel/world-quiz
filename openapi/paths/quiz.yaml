@@ -1,0 +1,53 @@
+create:
+  post:
+    tags:
+      - quiz
+    operationId: createQuiz
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/quiz.yaml#/CreateQuizRequest'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/quiz.yaml#/QuizResponse'
+      default:
+        description: Error
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/error.yaml#/ErrorResponse'
+
+finish:
+  post:
+    tags:
+      - quiz
+    operationId: finishQuiz
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/quiz.yaml#/FinishQuizRequest'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/quiz.yaml#/QuizResultResponse'
+      default:
+        description: Error
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/error.yaml#/ErrorResponse'
