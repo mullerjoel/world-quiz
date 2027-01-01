@@ -3,6 +3,8 @@ spring:
     name: main
   mongodb:
     uri: ${MONGO_URI}
+    representation:
+      uuid: standard
 
 place:
   csv:

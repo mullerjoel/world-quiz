@@ -3,6 +3,7 @@ package org.worldquiz.controller;
 
 import java.time.Instant;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.worldquiz.exceptions.*;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
   @ExceptionHandler({
     UserNotFoundException.class,
@@ -46,8 +48,14 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.NOT_FOUND, ex.getMessage());
   }
 
+  @ExceptionHandler(EmailSendException.class)
+  public ResponseEntity<?> handleEmailSendException(EmailSendException ex) {
+    return build(HttpStatus.BAD_GATEWAY, ex.getMessage());
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<?> handleGeneric(Exception ex) {
+    log.error("Unhandled exception {}", ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
   }
 

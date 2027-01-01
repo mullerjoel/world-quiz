@@ -8,6 +8,7 @@ import kong.unirest.UnirestException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.worldquiz.exceptions.EmailSendException;
 
 @Service
 @Slf4j
@@ -47,17 +48,21 @@ public class MailService {
     sendMail(username, email, subject, body);
   }
 
-  public void sendMail(String username, String email, String subject, String body)
-      throws UnirestException {
-    HttpResponse<JsonNode> request =
-        Unirest.post(url)
-            .basicAuth("api", apiKey)
-            .queryString("from", "World Quiz <" + senderEmail + ">")
-            .queryString("to", username + "<" + email + ">")
-            .queryString("subject", subject)
-            .queryString("text", body)
-            .asJson();
-    log.info("mail sent successfully");
-    log.info(request.getBody().toString());
+  public void sendMail(String username, String email, String subject, String body) {
+    try {
+      HttpResponse<JsonNode> request =
+          Unirest.post(url)
+              .basicAuth("api", apiKey)
+              .queryString("from", "World Quiz <" + senderEmail + ">")
+              .queryString("to", username + "<" + email + ">")
+              .queryString("subject", subject)
+              .queryString("text", body)
+              .asJson();
+      log.info("mail sent successfully");
+      log.info(request.getBody().toString());
+    } catch (UnirestException e) {
+      log.error("failed to send email to {} {}", email, e.getMessage());
+      throw new EmailSendException("Failed to send email");
+    }
   }
 }

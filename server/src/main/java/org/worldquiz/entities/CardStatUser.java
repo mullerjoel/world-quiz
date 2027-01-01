@@ -7,6 +7,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Builder
-@Document("card_stats_user")
+@Document
 public record CardStatUser(
     @Id UUID id, UUID userid, int placeId, Category category, int guessedRight, int guessedWrong) {}

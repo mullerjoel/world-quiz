@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document("users")
+@Document
 public record User(
     @Id UUID id, String username, String email, String password, boolean emailConfirmed) {
   public User confirmEmail() {

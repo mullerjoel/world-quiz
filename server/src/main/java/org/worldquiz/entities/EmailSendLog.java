@@ -6,5 +6,5 @@ import java.util.UUID;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document("refresh_tokens")
+@Document
 public record EmailSendLog(@Id UUID id, UUID userId, Instant sentAt) {}
