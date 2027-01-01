@@ -1,0 +1,352 @@
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Builder;
+import org.worldquiz.entities.Category;
+
+@Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record CardDto(
+    int placeId,
+    Category category,
+    String front,
+    String infoFront,
+    String back,
+    String infoBack,
+    int guessedRight,
+    int guessedWrong) {
+  public CardDto {
+    guessedRight = Math.max(guessedRight, 0);
+    guessedWrong = Math.max(guessedWrong, 0);
+  }
+}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import org.worldquiz.entities.Category;
+
+public record CardStatDto(
+    String placeName, Category category, int guessedRight, int guessedWrong) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+import org.worldquiz.entities.Category;
+import org.worldquiz.entities.Tag;
+
+public record CreateQuizRequest(
+    @NotNull @NotEmpty List<Category> categories,
+    @NotNull @NotEmpty List<Tag> tags,
+    @NotNull @Min(1) @Max(10000) Integer number) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import java.util.List;
+import java.util.UUID;
+
+public record FinishQuizRequest(UUID id, List<CardDto> cards) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record ForgotPasswordRequest(String email) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record LoginRequest(String usernameOrEmail, String password) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import java.util.List;
+import java.util.UUID;
+
+public record QuizDto(UUID id, List<CardDto> cards) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import java.util.List;
+import java.util.UUID;
+
+public record QuizStatDto(UUID id, String info, List<CardStatDto> cards) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record RefreshRequest(String refreshToken) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import jakarta.validation.constraints.*;
+
+public record RegisterRequest(
+    @NotNull @Size(min = 3, max = 30) @Pattern(regexp = "^[a-zA-Z0-9]+$") String username,
+    @NotNull @Email String email,
+    @NotNull @NotBlank String password) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record ResendVerificationRequest(String email) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record ResetPasswordRequest(String token, String newPassword) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+import lombok.Builder;
+
+@Builder
+public record TokenDto(String accessToken, String refreshToken, String tokenType) {
+  public TokenDto {
+    if (tokenType == null) {
+      tokenType = "Bearer";
+    }
+  }
+}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record UserDto(String username, String email, boolean emailConfirmed) {}
+/* (C)2026 */
+package org.worldquiz.dto;
+
+public record VerifyEmailRequest(String token) {}
+/* (C)2026 */
+package org.worldquiz.controller;
+
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.worldquiz.dto.*;
+import org.worldquiz.service.AuthService;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+public class AuthController {
+  private final AuthService authService;
+
+  @PostMapping("/register")
+  public ResponseEntity<Void> register(
+      @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+    String frontendBaseUrl = httpRequest.getHeader("Origin");
+    authService.register(request, frontendBaseUrl);
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/login")
+  public ResponseEntity<TokenDto> login(@RequestBody LoginRequest request) {
+    TokenDto response = authService.login(request);
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/refresh")
+  public ResponseEntity<TokenDto> refresh(@RequestBody RefreshRequest request) {
+    TokenDto response = authService.refresh(request.refreshToken());
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/verify-email")
+  public ResponseEntity<Void> verifyEmail(@RequestBody VerifyEmailRequest request) {
+    authService.verifyEmail(request);
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/resend-verification")
+  public ResponseEntity<Void> resendVerification(
+      @RequestBody ResendVerificationRequest request, HttpServletRequest httpRequest) {
+    String frontendBaseUrl = httpRequest.getHeader("Origin");
+    authService.resendVerification(request.email(), frontendBaseUrl);
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/forgot-password")
+  public ResponseEntity<Void> forgotPassword(
+      @RequestBody ForgotPasswordRequest request, HttpServletRequest httpRequest) {
+    String frontendBaseUrl = httpRequest.getHeader("Origin");
+    authService.forgotPassword(request.email(), frontendBaseUrl);
+    return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/reset-password")
+  public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+    authService.resetPassword(request);
+    return ResponseEntity.ok().build();
+  }
+}
+/* (C)2026 */
+package org.worldquiz.controller;
+
+import java.time.Instant;
+import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.worldquiz.exceptions.*;
+
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+  @ExceptionHandler({
+    UserNotFoundException.class,
+    ValidationException.class,
+    QuizBelongsNotToUserException.class
+  })
+  public ResponseEntity<?> handleAuthFailures(RuntimeException ex) {
+    // Do not reveal whether the user exists to prevent user enumeration attacks
+    return build(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+  }
+
+  @ExceptionHandler(InvalidTokenException.class)
+  public ResponseEntity<?> handleInvalidToken(InvalidTokenException ex) {
+    return build(HttpStatus.UNAUTHORIZED, "Invalid token");
+  }
+
+  @ExceptionHandler(TokenExpiredException.class)
+  public ResponseEntity<?> handleExpired(TokenExpiredException ex) {
+    return build(HttpStatus.UNAUTHORIZED, "Token expired");
+  }
+
+  @ExceptionHandler(UserAlreadyExistsException.class)
+  public ResponseEntity<?> handleUserExists(UserAlreadyExistsException ex) {
+    return build(HttpStatus.CONFLICT, ex.getMessage());
+  }
+
+  @ExceptionHandler(TooManyMailsSentException.class)
+  public ResponseEntity<?> handleTooManyMailsSent(TooManyMailsSentException ex) {
+    return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+  }
+
+  @ExceptionHandler(QuizNotFoundException.class)
+  public ResponseEntity<?> handleQuizNotFound(TooManyMailsSentException ex) {
+    return build(HttpStatus.NOT_FOUND, ex.getMessage());
+  }
+
+  @ExceptionHandler(EmailSendException.class)
+  public ResponseEntity<?> handleEmailSendException(EmailSendException ex) {
+    return build(HttpStatus.BAD_GATEWAY, ex.getMessage());
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<?> handleGeneric(Exception ex) {
+    log.error("Unhandled exception {}", ex.getMessage());
+    return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
+  }
+
+  private ResponseEntity<?> build(HttpStatus status, String message) {
+    return ResponseEntity.status(status)
+        .body(
+            Map.of(
+                "timestamp", Instant.now().toString(),
+                "status", status.value(),
+                "error", status.getReasonPhrase(),
+                "message", message));
+  }
+}
+/* (C)2026 */
+package org.worldquiz.controller;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.worldquiz.dto.CreateQuizRequest;
+import org.worldquiz.dto.FinishQuizRequest;
+import org.worldquiz.dto.QuizDto;
+import org.worldquiz.dto.QuizStatDto;
+import org.worldquiz.entities.User;
+import org.worldquiz.service.QuizService;
+
+@RestController
+@RequestMapping("/api/quiz")
+@RequiredArgsConstructor
+@Slf4j
+public class QuizController {
+  private final QuizService quizService;
+
+  @PostMapping("/create")
+  public ResponseEntity<QuizDto> createGame(
+      @RequestBody CreateQuizRequest request, @AuthenticationPrincipal User user) {
+    QuizDto quiz = quizService.createGame(request, user);
+    return ResponseEntity.ok(quiz);
+  }
+
+  @PostMapping("/finish")
+  public ResponseEntity<QuizStatDto> finishGame(
+      @RequestBody FinishQuizRequest request, @AuthenticationPrincipal User user) {
+    QuizStatDto stat = quizService.finishGame(request, user);
+    return ResponseEntity.ok(stat);
+  }
+}
+/* (C)2026 */
+package org.worldquiz.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.worldquiz.dto.UserDto;
+import org.worldquiz.entities.User;
+
+@RestController
+@RequestMapping("/api/user")
+@RequiredArgsConstructor
+public class UserController {
+  @GetMapping("/me")
+  public ResponseEntity<UserDto> createGame(@AuthenticationPrincipal User user) {
+    UserDto response = new UserDto(user.username(), user.email(), user.emailConfirmed());
+    return ResponseEntity.ok(response);
+  }
+}
+/* (C)2026 */
+package org.worldquiz.entities;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+
+public enum Category {
+  MAP_NAME,
+  FLAG_NAME,
+  NAME_CAPITAL,
+  CAPITAL_NAME;
+
+  @JsonValue
+  public int toValue() {
+    return this.ordinal();
+  }
+}
+/* (C)2026 */
+package org.worldquiz.entities;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+
+public enum Tag {
+  EUROPE,
+  ASIA,
+  OCEANIA,
+  NORTH_AMERICA,
+  SOUTH_AMERICA,
+  AFRICA,
+  OCEANS_AND_SEAS,
+  CONTINENTS,
+  SOVEREIGN_STATE,
+  MEDITERRANEAN,
+  EUROPEAN_UNION,
+  MIDDLE_EAST,
+  EAST_AFRICA,
+  SOUTHEAST_ASIA,
+  CARIBBEAN;
+
+  @JsonValue
+  public int toValue() {
+    return this.ordinal();
+  }
+}
