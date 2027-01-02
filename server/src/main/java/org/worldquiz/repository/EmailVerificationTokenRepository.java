@@ -12,8 +12,6 @@ public interface EmailVerificationTokenRepository
     extends MongoRepository<EmailVerificationToken, UUID> {
   Optional<EmailVerificationToken> findByToken(String token);
 
-  List<EmailVerificationToken> findAllByStoredBetween(Instant start, Instant end);
-
   void deleteAllByUserId(UUID userId);
 
   void deleteByToken(String token);

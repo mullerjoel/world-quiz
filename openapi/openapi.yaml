@@ -1,27 +1,27 @@
-openapi: 3.2.1
+openapi: 3.0.4
 info:
   title: WorldQuiz API
   version: 1.0.0
 paths:
-  /api/auth/register:
+  /auth/register:
     $ref: './paths/auth.yaml#/register'
-  /api/auth/login:
+  /auth/login:
     $ref: './paths/auth.yaml#/login'
-  /api/auth/refresh:
+  /auth/refresh:
     $ref: './paths/auth.yaml#/refresh'
-  /api/email-verification/confirm:
+  /email-verification/confirm:
     $ref: './paths/email-verification.yaml#/verify'
-  /api/email-verification/resend:
+  /email-verification/resend:
     $ref: './paths/email-verification.yaml#/resend'
-  /api/password/forgot:
+  /password/forgot:
     $ref: './paths/password.yaml#/forgot'
-  /api/password/reset:
+  /password/reset:
     $ref: './paths/password.yaml#/reset'
-  /api/quiz/create:
+  /quiz/create:
     $ref: './paths/quiz.yaml#/create'
-  /api/quiz/finish:
+  /quiz/finish:
     $ref: './paths/quiz.yaml#/finish'
-  /api/user/me:
+  /user/me:
     $ref: './paths/user.yaml#/me'
 components:
   securitySchemes:

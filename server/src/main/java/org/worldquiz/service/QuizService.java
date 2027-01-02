@@ -6,10 +6,10 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.worldquiz.dto.*;
 import org.worldquiz.entities.*;
 import org.worldquiz.exceptions.QuizBelongsNotToUserException;
 import org.worldquiz.exceptions.QuizNotFoundException;
+import org.worldquiz.model.*;
 import org.worldquiz.repository.QuizRepository;
 
 @Service
@@ -19,34 +19,36 @@ public class QuizService {
   private final CardService cardService;
   private final QuizRepository quizRepository;
   private final StatsService statsService;
+  private final UserService userService;
 
-  public QuizDto createGame(CreateQuizRequest createQuizRequest, User user) {
-    log.info("Creating quiz for user {} with {} cards", user.id(), createQuizRequest.number());
-    List<CardDto> cards =
+
+  public QuizResponse createGame(CreateQuizRequest createQuizRequest) {
+    log.info("Creating quiz for user {} with {} cards", userService.getCurrentUserId(), createQuizRequest.getCardCount());
+    List<QuizCard> cards =
         cardService.getCards(
-            createQuizRequest.number(), createQuizRequest.categories(), createQuizRequest.tags());
-    log.debug("Fetched {} cards for quiz {}", cards.size(), user.id());
-    QuizDto quizDto = new QuizDto(UUID.randomUUID(), cards);
+            createQuizRequest.getCardCount(), createQuizRequest.getCategories(), createQuizRequest.getTags());
+    log.debug("Fetched {} cards for quiz {}", cards.size(), userService.getCurrentUserId());
+    QuizResponse quizDto = new QuizResponse(UUID.randomUUID(), cards);
     List<CardStat> cardStats = cards.stream().map(CardStat::fromDto).toList();
-    Quiz quiz = new Quiz(quizDto.id(), user.id(), cardStats, Instant.now(), null);
+    Quiz quiz = new Quiz(quizDto.getId(), userService.getCurrentUserId(), cardStats, Instant.now(), null);
     quizRepository.save(quiz);
-    log.info("Quiz {} created for user {}", quiz.id(), user.id());
+    log.info("Quiz {} created for user {}", quiz.id(), userService.getCurrentUserId());
     return quizDto;
   }
 
-  public QuizStatDto finishGame(FinishQuizRequest request, User user) {
-    log.info("Finishing quiz {} for user {}", request.id(), user.id());
+  public QuizResultResponse finishGame(FinishQuizRequest request) {
+    log.info("Finishing quiz {} for user {}", request.getId(), userService.getCurrentUserId());
     Quiz quiz =
         quizRepository
-            .findById(request.id())
+            .findById(request.getId())
             .orElseThrow(() -> {
-              log.warn("Quiz not found: {}", request.id());
-              return new QuizNotFoundException("Quiz not found with the id: " + request.id());
+              log.warn("Quiz not found: {}", request.getId());
+              return new QuizNotFoundException("Quiz not found with the id: " + request.getId());
             });
 
-    if (!quiz.userId().equals(user.id())) {
+    if (!quiz.userId().equals(userService.getCurrentUserId())) {
       log.warn(
-          "User {} attempted to access quiz {} owned by {}", user.id(), quiz.id(), quiz.userId());
+          "User {} attempted to access quiz {} owned by {}", userService.getCurrentUserId(), quiz.id(), quiz.userId());
 
       throw new QuizBelongsNotToUserException(
           "Quiz doesn't belong to user with the id: " + quiz.id());
@@ -56,16 +58,16 @@ public class QuizService {
         quiz.cards().stream()
             .map(existingCard -> {
               Optional<CardStat> updated =
-                  request.cards().stream()
-                      .filter(c -> c.placeId() == existingCard.placeId())
+                  request.getScores().stream()
+                      .filter(c -> c.getPlaceId() == existingCard.placeId())
                       .findFirst()
                       .map(c -> {
                         log.debug(
                             "Updating card {} right={}" + " wrong={}",
-                            c.placeId(),
-                            c.guessedRight(),
-                            c.guessedWrong());
-                        return existingCard.withGuesses(c.guessedRight(), c.guessedWrong());
+                            c.getPlaceId(),
+                            c.getGuessedRight(),
+                            c.getGuessedWrong());
+                        return existingCard.withGuesses(c.getGuessedRight(), c.getGuessedWrong());
                       });
               return updated.orElse(existingCard);
             })
@@ -74,11 +76,11 @@ public class QuizService {
     Quiz updatedQuiz =
         new Quiz(quiz.id(), quiz.userId(), updatedCards, quiz.createdAt(), Instant.now());
 
-    List<CardStatDto> stats = statsService.getCardStats(updatedCards);
+    List<CardStats> stats = statsService.getCardStats(updatedCards);
 
-    statsService.updateStats(updatedCards, user);
+    statsService.updateStats(updatedCards, userService.getCurrentUser());
     quizRepository.save(updatedQuiz);
     log.info("Quiz {} successfully finished", quiz.id());
-    return new QuizStatDto(request.id(), "Well done", stats);
+    return new QuizResultResponse(request.getId(), stats);
   }
 }

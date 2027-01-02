@@ -3,6 +3,7 @@ package org.worldquiz.entities;
 
 import java.util.List;
 import lombok.Builder;
+import org.worldquiz.model.Tag;
 
 @Builder
 public record Place(
@@ -22,4 +23,5 @@ public record Place(
   public String nameWithCapital() {
     return this.capital() != null ? this.name() + " (" + this.capital() + ")" : this.name();
   }
+
 }

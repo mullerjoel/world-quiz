@@ -5,26 +5,25 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.worldquiz.dto.*;
 import org.worldquiz.entities.*;
+import org.worldquiz.model.CardStats;
+import org.worldquiz.model.Category;
 import org.worldquiz.repository.CardStatUserRepository;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class StatsService {
   private final CardStatUserRepository cardStatUserRepository;
   private final PlaceService placeService;
 
-  public List<CardStatDto> getCardStats(List<CardStat> cardStats) {
+  public List<CardStats> getCardStats(List<CardStat> cardStats) {
     return cardStats.stream()
         .map(c -> {
           Place place = this.placeService.getPlace(c.placeId());
           return place == null
               ? null
-              : new CardStatDto(place.name(), c.category(), c.guessedRight(), c.guessedWrong());
+              : new CardStats(place.name(), c.category(), c.guessedRight(), c.guessedWrong());
         })
         .filter(Objects::nonNull)
         .toList();

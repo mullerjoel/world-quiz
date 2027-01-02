@@ -12,9 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.worldquiz.dto.*;
 import org.worldquiz.entities.*;
 import org.worldquiz.exceptions.*;
+import org.worldquiz.model.*;
 import org.worldquiz.repository.*;
 
 @Service
@@ -37,36 +37,36 @@ public class AuthService {
   private int maxNumberOfMailsPerUser;
 
   public void register(RegisterRequest request, String frontendBaseUrl) {
-    log.info("Register attempt username={} email={}", request.username(), request.email());
+    log.info("Register attempt username={} email={}", request.getUsername(), request.getEmail());
 
-    if (userRepository.existsByUsername(request.username())
-        || userRepository.existsByEmail(request.email())) {
-      log.warn("Register failed - user already exists username={}", request.username());
+    if (userRepository.existsByUsername(request.getUsername())
+        || userRepository.existsByEmail(request.getEmail())) {
+      log.warn("Register failed - user already exists username={}", request.getUsername());
       throw new UserAlreadyExistsException("User already exists");
     }
 
-    String hashedPassword = passwordEncoder.encode(request.password());
+    String hashedPassword = passwordEncoder.encode(request.getPassword());
 
     User user =
-        new User(UUID.randomUUID(), request.username(), request.email(), hashedPassword, false);
+        new User(UUID.randomUUID(), request.getUsername(), request.getEmail(), hashedPassword, false);
     userRepository.save(user);
     log.info("User registered successfully userId={}", user.id());
     sendVerification(user, frontendBaseUrl);
   }
 
-  public TokenDto login(LoginRequest request) {
-    log.info("Login attempt identifier={}", request.usernameOrEmail());
+  public TokenResponse login(LoginRequest request) {
+    log.info("Login attempt identifier={}", request.getUsernameOrEmail());
     User user =
         userRepository
-            .findByUsername(request.usernameOrEmail())
-            .or(() -> userRepository.findByEmail(request.usernameOrEmail()))
+            .findByUsername(request.getUsernameOrEmail())
+            .or(() -> userRepository.findByEmail(request.getUsernameOrEmail()))
             .orElseThrow(() -> {
-              log.warn("Login failed - user not found identifier={}", request.usernameOrEmail());
+              log.warn("Login failed - user not found identifier={}", request.getUsernameOrEmail());
               return new UserNotFoundException(
-                  "User with username or email " + request.usernameOrEmail() + " does not exist");
+                  "User with username or email " + request.getUsernameOrEmail() + " does not exist");
             });
 
-    if (!passwordEncoder.matches(request.password(), user.password())) {
+    if (!passwordEncoder.matches(request.getPassword(), user.password())) {
       log.warn("Login failed - invalid credentials userId={}", user.id());
       throw new ValidationException("Invalid credentials");
     }
@@ -76,12 +76,12 @@ public class AuthService {
     return getNewAuthResponse(user);
   }
 
-  public TokenDto refresh(String refreshToken) {
+  public TokenResponse refresh(RefreshTokenRequest refreshToken) {
     log.info("Refresh token attempt");
 
     RefreshToken stored =
         refreshTokenRepository
-            .findByToken(refreshToken)
+            .findByToken(refreshToken.getRefreshToken())
             .orElseThrow(() -> {
               log.warn("Refresh failed - invalid token");
               return new InvalidTokenException("Invalid refresh token");
@@ -109,7 +109,7 @@ public class AuthService {
 
     EmailVerificationToken token =
         emailVerificationTokenRepository
-            .findByToken(request.token())
+            .findByToken(request.getToken())
             .orElseThrow(() -> {
               log.warn("Email verification failed - invalid token");
               return new InvalidTokenException("Token does not exist");
@@ -179,7 +179,7 @@ public class AuthService {
 
     PasswordResetToken token =
         passwordResetTokenRepository
-            .findByToken(request.token())
+            .findByToken(request.getToken())
             .orElseThrow(() -> new InvalidTokenException("Invalid token"));
 
     if (token.expiresAt().isBefore(Instant.now())) {
@@ -191,7 +191,7 @@ public class AuthService {
             .findById(token.userId())
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-    String hashedPassword = passwordEncoder.encode(request.newPassword());
+    String hashedPassword = passwordEncoder.encode(request.getNewPassword());
 
     User updatedUser = user.withNewPassword(hashedPassword);
 
@@ -248,7 +248,7 @@ public class AuthService {
     log.info("Verification email sent userId={}", user.id());
   }
 
-  private TokenDto getNewAuthResponse(User user) {
+  private TokenResponse getNewAuthResponse(User user) {
     String newAccessToken = jwtService.generateAccessToken(user);
     String newRefreshToken = jwtService.generateRefreshToken(user);
 
@@ -259,6 +259,6 @@ public class AuthService {
             newRefreshToken,
             jwtService.getRefreshTokenExpirationInstant()));
 
-    return TokenDto.builder().accessToken(newAccessToken).refreshToken(newRefreshToken).build();
+    return new TokenResponse(newAccessToken, newRefreshToken);
   }
 }

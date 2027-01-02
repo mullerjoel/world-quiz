@@ -2,35 +2,28 @@
 package org.worldquiz.controller;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.worldquiz.dto.CreateQuizRequest;
-import org.worldquiz.dto.FinishQuizRequest;
-import org.worldquiz.dto.QuizDto;
-import org.worldquiz.dto.QuizStatDto;
-import org.worldquiz.entities.User;
+import org.worldquiz.api.QuizApi;
+import org.worldquiz.model.CreateQuizRequest;
+import org.worldquiz.model.FinishQuizRequest;
+import org.worldquiz.model.QuizResponse;
+import org.worldquiz.model.QuizResultResponse;
 import org.worldquiz.service.QuizService;
 
 @RestController
-@RequestMapping("/api/quiz")
 @RequiredArgsConstructor
-@Slf4j
-public class QuizController {
+public class QuizController implements QuizApi {
   private final QuizService quizService;
 
-  @PostMapping("/create")
-  public ResponseEntity<QuizDto> createGame(
-      @RequestBody CreateQuizRequest request, @AuthenticationPrincipal User user) {
-    QuizDto quiz = quizService.createGame(request, user);
-    return ResponseEntity.ok(quiz);
+
+  @Override
+  public ResponseEntity<QuizResponse> createQuiz(CreateQuizRequest createQuizRequest) {
+    return ResponseEntity.ok(quizService.createGame(createQuizRequest));
   }
 
-  @PostMapping("/finish")
-  public ResponseEntity<QuizStatDto> finishGame(
-      @RequestBody FinishQuizRequest request, @AuthenticationPrincipal User user) {
-    QuizStatDto stat = quizService.finishGame(request, user);
-    return ResponseEntity.ok(stat);
+  @Override
+  public ResponseEntity<QuizResultResponse> finishQuiz(FinishQuizRequest finishQuizRequest) {
+    return ResponseEntity.ok(quizService.finishGame(finishQuizRequest));
   }
 }

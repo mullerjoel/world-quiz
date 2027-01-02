@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.worldquiz.dto.*;
 import org.worldquiz.entities.*;
 import org.worldquiz.exceptions.QuizBelongsNotToUserException;
 import org.worldquiz.exceptions.QuizNotFoundException;
+import org.worldquiz.model.*;
 import org.worldquiz.repository.QuizRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -73,10 +73,10 @@ class QuizServiceTest {
 
     when(quizRepository.findById(quizId)).thenReturn(Optional.of(quiz));
 
-    QuizStatDto result = quizService.finishGame(request, user);
+    QuizResultResponse result = quizService.finishGame(request);
 
-    assertThat(result.id()).isEqualTo(quizId);
-    assertThat(result.info()).isEqualTo("Well done");
+    assertThat(result.getId()).isEqualTo(quizId);
+    assertThat(result.getInfo()).isEqualTo("Well done");
 
     ArgumentCaptor<Quiz> quizCaptor = ArgumentCaptor.forClass(Quiz.class);
 

@@ -2,14 +2,15 @@
 package org.worldquiz.entities;
 
 import lombok.Builder;
-import org.worldquiz.dto.CardDto;
+import org.worldquiz.model.QuizCard;
+import org.worldquiz.model.Category;
 
 @Builder
 public record CardStat(int placeId, Category category, int guessedRight, int guessedWrong) {
 
-  public static CardStat fromDto(CardDto cardDto) {
+  public static CardStat fromDto(QuizCard cardDto) {
     return new CardStat(
-        cardDto.placeId(), cardDto.category(), cardDto.guessedRight(), cardDto.guessedWrong());
+        cardDto.getPlaceId(), cardDto.getCategory(), cardDto.getGuessedRight(), cardDto.getGuessedWrong());
   }
 
   public CardStat withGuesses(int guessedRight, int guessedWrong) {

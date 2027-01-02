@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.worldquiz.entities.Category;
 import org.worldquiz.entities.Place;
-import org.worldquiz.entities.Tag;
 import org.worldquiz.reader.PlaceReader;
+import org.worldquiz.model.Category;
+import org.worldquiz.model.Tag;
 
 @Service
 @RequiredArgsConstructor
