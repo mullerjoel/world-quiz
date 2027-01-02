@@ -6,9 +6,9 @@ import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.worldquiz.entities.Place;
-import org.worldquiz.reader.PlaceReader;
 import org.worldquiz.model.Category;
 import org.worldquiz.model.Tag;
+import org.worldquiz.reader.PlaceReader;
 
 @Service
 @RequiredArgsConstructor

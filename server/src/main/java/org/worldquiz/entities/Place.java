@@ -23,5 +23,4 @@ public record Place(
   public String nameWithCapital() {
     return this.capital() != null ? this.name() + " (" + this.capital() + ")" : this.name();
   }
-
 }

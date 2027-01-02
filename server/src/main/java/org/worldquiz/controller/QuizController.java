@@ -16,7 +16,6 @@ import org.worldquiz.service.QuizService;
 public class QuizController implements QuizApi {
   private final QuizService quizService;
 
-
   @Override
   public ResponseEntity<QuizResponse> createQuiz(CreateQuizRequest createQuizRequest) {
     return ResponseEntity.ok(quizService.createGame(createQuizRequest));

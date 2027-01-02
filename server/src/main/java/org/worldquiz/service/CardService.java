@@ -5,8 +5,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.worldquiz.model.Category;
 import org.worldquiz.entities.Place;
+import org.worldquiz.model.Category;
 import org.worldquiz.model.QuizCard;
 import org.worldquiz.model.Tag;
 
@@ -32,9 +32,7 @@ public class CardService {
   }
 
   private static String mergeInfos(String... infos) {
-    String info = Arrays.stream(infos)
-            .filter(Objects::nonNull)
-            .collect(Collectors.joining(" "));
+    String info = Arrays.stream(infos).filter(Objects::nonNull).collect(Collectors.joining(" "));
     return info.isEmpty() ? null : info;
   }
 
@@ -54,8 +52,7 @@ public class CardService {
               .category(category)
               .front(place.flag())
               .back(place.nameWithCapital())
-              .infoBack(
-                  mergeInfos(place.placeInfo(), place.capitalInfo(), place.flagInfo()))
+              .infoBack(mergeInfos(place.placeInfo(), place.capitalInfo(), place.flagInfo()))
               .build();
       case CAPITAL_NAME ->
           QuizCard.builder()
@@ -77,7 +74,4 @@ public class CardService {
               .build();
     };
   }
-
-
-
 }

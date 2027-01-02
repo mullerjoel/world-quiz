@@ -7,24 +7,24 @@ import org.springframework.web.bind.annotation.RestController;
 import org.worldquiz.api.PasswordApi;
 import org.worldquiz.model.ForgotPasswordRequest;
 import org.worldquiz.model.ResetPasswordRequest;
-import org.worldquiz.service.AuthService;
+import org.worldquiz.service.PasswordService;
 
 @RestController
 @RequiredArgsConstructor
 public class PasswordController implements PasswordApi {
-    private final HttpServletRequest httpRequest;
-    private final AuthService authService;
+  private final HttpServletRequest httpRequest;
+  private final PasswordService passwordService;
 
-    @Override
-    public ResponseEntity<Void> forgotPassword(ForgotPasswordRequest forgotPasswordRequest) {
-        String frontendBaseUrl = httpRequest.getHeader("Origin");
-        authService.forgotPassword(forgotPasswordRequest.getEmail(), frontendBaseUrl);
-        return ResponseEntity.ok().build();
-    }
+  @Override
+  public ResponseEntity<Void> forgotPassword(ForgotPasswordRequest forgotPasswordRequest) {
+    String frontendBaseUrl = httpRequest.getHeader("Origin");
+    passwordService.forgotPassword(forgotPasswordRequest.getEmail(), frontendBaseUrl);
+    return ResponseEntity.ok().build();
+  }
 
-    @Override
-    public ResponseEntity<Void> resetPassword(ResetPasswordRequest resetPasswordRequest) {
-        authService.resetPassword(resetPasswordRequest);
-        return ResponseEntity.ok().build();
-    }
+  @Override
+  public ResponseEntity<Void> resetPassword(ResetPasswordRequest resetPasswordRequest) {
+    passwordService.resetPassword(resetPasswordRequest);
+    return ResponseEntity.ok().build();
+  }
 }
