@@ -9,5 +9,5 @@ import org.worldquiz.model.Category;
 
 @Builder
 @Document
-public record CardStatUser(
+public record CardUserStat(
     @Id UUID id, UUID userid, int placeId, Category category, int guessedRight, int guessedWrong) {}

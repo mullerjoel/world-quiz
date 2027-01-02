@@ -8,4 +8,4 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document
 public record Quiz(
-    UUID id, UUID userId, List<CardStat> cards, Instant createdAt, Instant finishedAt) {}
+    UUID id, UUID userId, List<CardQuizStat> cards, Instant createdAt, Instant finishedAt) {}

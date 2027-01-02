@@ -33,9 +33,10 @@ public class QuizService {
             createQuizRequest.getTags());
     log.debug("Fetched {} cards for quiz {}", cards.size(), userService.getCurrentUserId());
     QuizResponse quizDto = new QuizResponse(UUID.randomUUID(), cards);
-    List<CardStat> cardStats = cards.stream().map(CardStat::fromDto).toList();
+    List<CardQuizStat> cardQuizStats = cards.stream().map(CardQuizStat::fromDto).toList();
     Quiz quiz =
-        new Quiz(quizDto.getId(), userService.getCurrentUserId(), cardStats, Instant.now(), null);
+        new Quiz(
+            quizDto.getId(), userService.getCurrentUserId(), cardQuizStats, Instant.now(), null);
     quizRepository.save(quiz);
     log.info("Quiz {} created for user {}", quiz.id(), userService.getCurrentUserId());
     return quizDto;
@@ -62,10 +63,10 @@ public class QuizService {
           "Quiz doesn't belong to user with the id: " + quiz.id());
     }
 
-    List<CardStat> updatedCards =
+    List<CardQuizStat> updatedCards =
         quiz.cards().stream()
             .map(existingCard -> {
-              Optional<CardStat> updated =
+              Optional<CardQuizStat> updated =
                   request.getScores().stream()
                       .filter(c -> c.getPlaceId() == existingCard.placeId())
                       .findFirst()

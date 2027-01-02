@@ -17,8 +17,8 @@ public class StatsService {
   private final CardStatUserRepository cardStatUserRepository;
   private final PlaceService placeService;
 
-  public List<CardStats> getCardStats(List<CardStat> cardStats) {
-    return cardStats.stream()
+  public List<CardStats> getCardStats(List<CardQuizStat> cardQuizStats) {
+    return cardQuizStats.stream()
         .map(c -> {
           Place place = this.placeService.getPlace(c.placeId());
           return place == null
@@ -29,48 +29,41 @@ public class StatsService {
         .toList();
   }
 
-  public void updateStats(List<CardStat> cardStats, User user) {
-    List<CardStatUser> existingStats = cardStatUserRepository.findAllByUserid(user.id());
-
+  public void updateStats(List<CardQuizStat> cardQuizStats, User user) {
+    List<CardUserStat> existingStats = cardStatUserRepository.findAllByUserid(user.id());
     record CardStatKey(int placeId, Category category) {}
-    Map<CardStatKey, CardStatUser> existingMap =
+    Map<CardStatKey, CardUserStat> existingMap =
         existingStats.stream()
             .collect(
                 Collectors.toMap(
                     stat -> new CardStatKey(stat.placeId(), stat.category()), Function.identity()));
-
-    List<CardStatUser> updatedStats = new ArrayList<>();
-
-    for (CardStat cardStat : cardStats) {
-      CardStatKey key = new CardStatKey(cardStat.placeId(), cardStat.category());
-      CardStatUser existing = existingMap.get(key);
-
+    List<CardUserStat> updatedStats = new ArrayList<>();
+    for (CardQuizStat cardQuizStat : cardQuizStats) {
+      CardStatKey key = new CardStatKey(cardQuizStat.placeId(), cardQuizStat.category());
+      CardUserStat existing = existingMap.get(key);
       if (existing != null) {
-
         updatedStats.add(
-            CardStatUser.builder()
+            CardUserStat.builder()
                 .id(existing.id())
                 .userid(existing.userid())
                 .placeId(existing.placeId())
                 .category(existing.category())
-                .guessedRight(existing.guessedRight() + cardStat.guessedRight())
-                .guessedWrong(existing.guessedWrong() + cardStat.guessedWrong())
+                .guessedRight(existing.guessedRight() + cardQuizStat.guessedRight())
+                .guessedWrong(existing.guessedWrong() + cardQuizStat.guessedWrong())
                 .build());
 
       } else {
-
         updatedStats.add(
-            CardStatUser.builder()
+            CardUserStat.builder()
                 .id(UUID.randomUUID())
                 .userid(user.id())
-                .placeId(cardStat.placeId())
-                .category(cardStat.category())
-                .guessedRight(cardStat.guessedRight())
-                .guessedWrong(cardStat.guessedWrong())
+                .placeId(cardQuizStat.placeId())
+                .category(cardQuizStat.category())
+                .guessedRight(cardQuizStat.guessedRight())
+                .guessedWrong(cardQuizStat.guessedWrong())
                 .build());
       }
     }
-
     cardStatUserRepository.saveAll(updatedStats);
   }
 }

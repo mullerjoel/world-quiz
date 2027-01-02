@@ -13,8 +13,8 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.worldquiz.entities.CardStat;
-import org.worldquiz.entities.CardStatUser;
+import org.worldquiz.entities.CardQuizStat;
+import org.worldquiz.entities.CardUserStat;
 import org.worldquiz.entities.User;
 import org.worldquiz.model.Category;
 import org.worldquiz.repository.CardStatUserRepository;
@@ -26,7 +26,7 @@ class StatsServiceTest {
 
   @InjectMocks private StatsService statsService;
 
-  @Captor private ArgumentCaptor<List<CardStatUser>> statsCaptor;
+  @Captor private ArgumentCaptor<List<CardUserStat>> statsCaptor;
 
   @Test
   void shouldCreateNewStatsWhenNoneExist() {
@@ -35,8 +35,8 @@ class StatsServiceTest {
     User user = mock(User.class);
     when(user.id()).thenReturn(userId);
 
-    CardStat stat =
-        CardStat.builder()
+    CardQuizStat stat =
+        CardQuizStat.builder()
             .placeId(33)
             .category(Category.FLAG_NAME)
             .guessedRight(4)
@@ -49,11 +49,11 @@ class StatsServiceTest {
 
     verify(cardStatUserRepository).saveAll(statsCaptor.capture());
 
-    List<CardStatUser> saved = statsCaptor.getValue();
+    List<CardUserStat> saved = statsCaptor.getValue();
 
     assertThat(saved).hasSize(1);
 
-    CardStatUser result = saved.getFirst();
+    CardUserStat result = saved.getFirst();
 
     assertThat(result.id()).isNotNull();
     assertThat(result.userid()).isEqualTo(userId);
@@ -71,16 +71,16 @@ class StatsServiceTest {
     User user = mock(User.class);
     when(user.id()).thenReturn(userId);
 
-    CardStat incoming =
-        CardStat.builder()
+    CardQuizStat incoming =
+        CardQuizStat.builder()
             .placeId(7)
             .category(Category.CAPITAL_NAME)
             .guessedRight(3)
             .guessedWrong(2)
             .build();
 
-    CardStatUser existing =
-        CardStatUser.builder()
+    CardUserStat existing =
+        CardUserStat.builder()
             .id(statId)
             .userid(userId)
             .placeId(7)
@@ -95,7 +95,7 @@ class StatsServiceTest {
 
     verify(cardStatUserRepository).saveAll(statsCaptor.capture());
 
-    CardStatUser updated = statsCaptor.getValue().getFirst();
+    CardUserStat updated = statsCaptor.getValue().getFirst();
 
     assertThat(updated.id()).isEqualTo(statId);
     assertThat(updated.userid()).isEqualTo(userId);
@@ -112,16 +112,16 @@ class StatsServiceTest {
     User user = mock(User.class);
     when(user.id()).thenReturn(userId);
 
-    CardStat incoming =
-        CardStat.builder()
+    CardQuizStat incoming =
+        CardQuizStat.builder()
             .placeId(5)
             .category(Category.FLAG_NAME)
             .guessedRight(2)
             .guessedWrong(0)
             .build();
 
-    CardStatUser existingDifferentCategory =
-        CardStatUser.builder()
+    CardUserStat existingDifferentCategory =
+        CardUserStat.builder()
             .id(UUID.randomUUID())
             .userid(userId)
             .placeId(5)
@@ -137,7 +137,7 @@ class StatsServiceTest {
 
     verify(cardStatUserRepository).saveAll(statsCaptor.capture());
 
-    CardStatUser saved = statsCaptor.getValue().getFirst();
+    CardUserStat saved = statsCaptor.getValue().getFirst();
 
     assertThat(saved.id()).isNotEqualTo(existingDifferentCategory.id());
     assertThat(saved.userid()).isEqualTo(userId);
@@ -154,16 +154,16 @@ class StatsServiceTest {
     User user = mock(User.class);
     when(user.id()).thenReturn(userId);
 
-    CardStat france =
-        CardStat.builder()
+    CardQuizStat france =
+        CardQuizStat.builder()
             .placeId(1)
             .category(Category.FLAG_NAME)
             .guessedRight(1)
             .guessedWrong(0)
             .build();
 
-    CardStat japan =
-        CardStat.builder()
+    CardQuizStat japan =
+        CardQuizStat.builder()
             .placeId(81)
             .category(Category.CAPITAL_NAME)
             .guessedRight(0)
