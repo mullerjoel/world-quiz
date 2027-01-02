@@ -16,57 +16,38 @@ import org.worldquiz.repository.*;
 @RequiredArgsConstructor
 @Slf4j
 public class PasswordService {
-  private final UserRepository userRepository;
+  private final UserService userService;
   private final RefreshTokenRepository refreshTokenRepository;
   private final PasswordEncoder passwordEncoder;
   private final MailService mailService;
   private final PasswordResetTokenRepository passwordResetTokenRepository;
-  private final UserService userService;
 
-  public void forgotPassword(String email, String frontendBaseUrl) {
-    log.info("Forgot password request email={}", email);
+  public void forgotPassword(String email) {
+    log.debug("Forgot password request email={}", email);
     User user = userService.getUserByEmail(email);
     String token = UUID.randomUUID().toString();
-
     Instant expiration = Instant.now().plus(Duration.ofHours(1));
-
     PasswordResetToken resetToken =
         new PasswordResetToken(UUID.randomUUID(), user.id(), token, expiration, Instant.now());
-
     passwordResetTokenRepository.deleteAllByUserId(user.id());
-
     passwordResetTokenRepository.save(resetToken);
-
-    mailService.sendPasswordResetMail(user.username(), user.email(), token, frontendBaseUrl);
-
+    mailService.sendPasswordResetMail(user, token);
     log.info("Password reset email sent userId={}", user.id());
   }
 
   public void resetPassword(ResetPasswordRequest request) {
-    log.info("Reset password attempt");
-
+    log.debug("Reset password attempt");
     PasswordResetToken token =
         passwordResetTokenRepository
             .findByToken(request.getToken())
             .orElseThrow(() -> new InvalidTokenException("Invalid token"));
-
-    if (token.expiresAt().isBefore(Instant.now())) {
+    if (token.expiresAt().isBefore(Instant.now()))
       throw new TokenExpiredException("Reset token expired");
-    }
-
-    User user =
-        userRepository
-            .findById(token.userId())
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
-
+    User user = userService.getUserById(token.userId());
     String hashedPassword = passwordEncoder.encode(request.getNewPassword());
-
-    User updatedUser = user.withNewPassword(hashedPassword);
-
-    userRepository.save(updatedUser);
+    userService.saveUser(user.withNewPassword(hashedPassword));
     passwordResetTokenRepository.deleteByToken(token.token());
     refreshTokenRepository.deleteByUserId(user.id());
-
     log.info("Password reset successful userId={}", user.id());
   }
 }

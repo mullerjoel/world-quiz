@@ -13,6 +13,7 @@ public record User(
     @Indexed(unique = true) String email,
     String password,
     boolean emailConfirmed) {
+
   public User confirmEmail() {
     return new User(id, username, email, password, true);
   }

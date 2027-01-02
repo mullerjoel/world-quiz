@@ -7,7 +7,7 @@ import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.worldquiz.entities.Place;
-import org.worldquiz.entities.Tag;
+import org.worldquiz.model.Tag;
 
 class PlaceReaderTest {
 

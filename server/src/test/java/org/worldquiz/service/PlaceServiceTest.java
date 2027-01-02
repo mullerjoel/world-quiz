@@ -10,9 +10,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.worldquiz.entities.Category;
 import org.worldquiz.entities.Place;
-import org.worldquiz.entities.Tag;
+import org.worldquiz.model.Category;
+import org.worldquiz.model.Tag;
 import org.worldquiz.reader.PlaceReader;
 
 @ExtendWith(MockitoExtension.class)

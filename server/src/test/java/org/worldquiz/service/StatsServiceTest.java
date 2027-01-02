@@ -15,8 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.worldquiz.entities.CardStat;
 import org.worldquiz.entities.CardStatUser;
-import org.worldquiz.entities.Category;
 import org.worldquiz.entities.User;
+import org.worldquiz.model.Category;
 import org.worldquiz.repository.CardStatUserRepository;
 
 @ExtendWith(MockitoExtension.class)

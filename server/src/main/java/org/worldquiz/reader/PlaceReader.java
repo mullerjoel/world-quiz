@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.worldquiz.entities.Place;
-import org.worldquiz.entities.Tag;
+import org.worldquiz.model.Tag;
 
 @Slf4j
 @Component

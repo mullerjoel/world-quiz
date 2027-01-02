@@ -22,7 +22,7 @@ public class AuthService {
   private final JwtService jwtService;
   private final EmailVerificationService emailVerificationService;
 
-  public void register(RegisterRequest request, String frontendBaseUrl) {
+  public void register(RegisterRequest request) {
     log.debug("Register attempt username={} email={}", request.getUsername(), request.getEmail());
     String hashedPassword = passwordEncoder.encode(request.getPassword());
     User user =
@@ -30,7 +30,7 @@ public class AuthService {
             UUID.randomUUID(), request.getUsername(), request.getEmail(), hashedPassword, false);
     userService.saveUser(user);
     log.info("User registered successfully userId={}", user.id());
-    this.emailVerificationService.sendVerification(user, frontendBaseUrl);
+    this.emailVerificationService.sendVerification(user);
   }
 
   public TokenResponse login(LoginRequest request) {

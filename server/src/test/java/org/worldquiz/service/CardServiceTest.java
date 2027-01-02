@@ -9,8 +9,10 @@ import static org.mockito.Mockito.when;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.worldquiz.dto.CardDto;
 import org.worldquiz.entities.*;
+import org.worldquiz.model.Category;
+import org.worldquiz.model.QuizCard;
+import org.worldquiz.model.Tag;
 
 class CardServiceTest {
   private CardService cardService;
@@ -52,38 +54,38 @@ class CardServiceTest {
 
   @Test
   void testGetCards_limitNumberOfCards() {
-    List<CardDto> cards = cardService.getCards(1, List.of(Category.MAP_NAME), List.of(Tag.EUROPE));
+    List<QuizCard> cards = cardService.getCards(1, List.of(Category.MAP_NAME), List.of(Tag.EUROPE));
     assertEquals(1, cards.size());
   }
 
   @Test
   void testGetCards_mergeInfosCorrectlyForFlagName() {
-    List<CardDto> cards =
+    List<QuizCard> cards =
         cardService.getCards(10, List.of(Category.FLAG_NAME), List.of(Tag.EUROPE));
-    CardDto card = cards.stream().filter(c -> c.placeId() == 1).findFirst().orElseThrow();
-    assertEquals("Info1 CapitalInfo1 FlagInfo1", card.infoBack());
+    QuizCard card = cards.stream().filter(c -> c.getPlaceId() == 1).findFirst().orElseThrow();
+    assertEquals("Info1 CapitalInfo1 FlagInfo1", card.getInfoBack());
   }
 
   @Test
   void testGetCards_categoryCapitalName() {
-    List<CardDto> cards =
+    List<QuizCard> cards =
         cardService.getCards(10, List.of(Category.CAPITAL_NAME), List.of(Tag.EUROPE));
-    CardDto card = cards.stream().filter(c -> c.placeId() == 1).findFirst().orElseThrow();
-    assertEquals("London", card.front());
-    assertEquals("CapitalInfo1", card.infoFront());
-    assertEquals("England", card.back());
-    assertEquals("Info1", card.infoBack());
+    QuizCard card = cards.stream().filter(c -> c.getPlaceId() == 1).findFirst().orElseThrow();
+    assertEquals("London", card.getFront());
+    assertEquals("CapitalInfo1", card.getInfoFront());
+    assertEquals("England", card.getBack());
+    assertEquals("Info1", card.getInfoBack());
   }
 
   @Test
   void testGetCards_categoryNameCapital() {
-    List<CardDto> cards =
+    List<QuizCard> cards =
         cardService.getCards(10, List.of(Category.NAME_CAPITAL), List.of(Tag.EUROPE));
-    CardDto card = cards.stream().filter(c -> c.placeId() == 1).findFirst().orElseThrow();
-    assertEquals("England", card.front());
-    assertEquals("Info1", card.infoFront());
-    assertEquals("London", card.back());
-    assertEquals("CapitalInfo1", card.infoBack());
+    QuizCard card = cards.stream().filter(c -> c.getPlaceId() == 1).findFirst().orElseThrow();
+    assertEquals("England", card.getFront());
+    assertEquals("Info1", card.getInfoFront());
+    assertEquals("London", card.getBack());
+    assertEquals("CapitalInfo1", card.getInfoBack());
   }
 
   @Test

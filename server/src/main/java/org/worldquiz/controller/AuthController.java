@@ -1,7 +1,6 @@
 /* (C)2026 */
 package org.worldquiz.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +15,6 @@ import org.worldquiz.service.AuthService;
 @RequiredArgsConstructor
 public class AuthController implements AuthApi {
   private final AuthService authService;
-  private final HttpServletRequest httpRequest;
 
   @Override
   public ResponseEntity<TokenResponse> refreshTokens(RefreshTokenRequest refreshTokenRequest) {
@@ -25,8 +23,7 @@ public class AuthController implements AuthApi {
 
   @Override
   public ResponseEntity<Void> register(RegisterRequest registerRequest) {
-    String frontendBaseUrl = httpRequest.getHeader("Origin");
-    authService.register(registerRequest, frontendBaseUrl);
+    authService.register(registerRequest);
     return ResponseEntity.ok().build();
   }
 

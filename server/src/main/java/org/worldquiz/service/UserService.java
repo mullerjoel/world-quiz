@@ -20,9 +20,9 @@ import org.worldquiz.repository.UserRepository;
 public class UserService {
   private final UserRepository userRepository;
 
-  public User saveUser(User user) {
+  public void saveUser(User user) {
     try {
-      return userRepository.save(user);
+      userRepository.save(user);
     } catch (DuplicateKeyException e) {
       log.warn("Register failed - user already exists username={}", user.username());
       throw new UserAlreadyExistsException("User already exists");
